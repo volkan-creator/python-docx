@@ -231,11 +231,10 @@ class _AsciiIfdEntry(_IfdEntry):
 
     @classmethod
     def _parse_value(cls, stream_rdr, offset, value_count, value_offset):
-        """Return the ASCII string parsed from `stream_rdr` at `value_offset`.
-
-        The length of the string, including a terminating '\x00' (NUL) character, is in
-        `value_count`.
-        """
+        """Read the string without its terminating NUL, which counts toward the size."""
+        # TIFF stores values of up to four bytes in the entry itself.
+        if value_count <= 4:
+            return stream_rdr.read_str(value_count - 1, offset, 8)
         return stream_rdr.read_str(value_count - 1, value_offset)
 
 

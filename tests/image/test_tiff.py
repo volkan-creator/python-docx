@@ -411,6 +411,17 @@ class Describe_IfdEntry:
 
 
 class Describe_AsciiIfdEntry:
+    @pytest.mark.parametrize(
+        "byte_order, entry, expected",
+        [
+            (LITTLE_ENDIAN, b"\x3b\x01\x02\x00\x02\x00\x00\x00A\x00\x00\x00", "A"),
+            (BIG_ENDIAN, b"\x01\x3b\x00\x02\x00\x00\x00\x04Tom\x00", "Tom"),
+        ],
+    )
+    def it_reads_short_ascii_values_inline(self, byte_order, entry, expected):
+        stream_rdr = StreamReader(io.BytesIO(b"prefix" + entry), byte_order)
+        assert _IfdEntryFactory(stream_rdr, 6).value == expected
+
     def it_can_parse_an_ascii_string_IFD_entry(self):
         bytes_ = b"foobar\x00"
         stream_rdr = StreamReader(io.BytesIO(bytes_), BIG_ENDIAN)
